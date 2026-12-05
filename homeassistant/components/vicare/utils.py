@@ -26,6 +26,7 @@ from homeassistant.helpers.storage import STORAGE_DIR
 from homeassistant.util import dt as dt_util
 
 from .const import DEFAULT_CACHE_DURATION, VICARE_TOKEN_FILENAME
+from .types import ViCareDevice
 
 MAX_RATE_LIMIT_BACKOFF = 86400  # the quota window is a day
 
@@ -59,12 +60,19 @@ def get_device_identifier(
     return f"{gateway_serial}_{device_config.getId()}"
 
 
-def get_device_serial(device: PyViCareDevice) -> str | None:
-    """Get device serial for device if supported."""
+def _read_optional(
+    getter: Callable[[PyViCareDevice], str],
+    device: PyViCareDevice,
+    data_point: str,
+) -> str | None:
+    """Read an optional string data point, or None when it cannot be read.
+
+    Every reason is logged at debug, so an absent value stays traceable.
+    """
     try:
-        return device.getSerial()
+        return getter(device)
     except PyViCareNotSupportedFeatureError:
-        _LOGGER.debug("Device does not offer a 'device.serial' data point")
+        _LOGGER.debug("Device does not offer a '%s' data point", data_point)
     except PyViCareRateLimitError as limit_exception:
         _LOGGER.debug("Vicare API rate limit exceeded: %s", limit_exception)
     except PyViCareInvalidDataError as invalid_data_exception:
@@ -78,6 +86,28 @@ def get_device_serial(device: PyViCareDevice) -> str | None:
     except ValueError:
         _LOGGER.debug("Unable to decode data from ViCare server")
     return None
+
+
+def get_device_serial(device: PyViCareDevice) -> str | None:
+    """Get device serial for device if supported."""
+    return _read_optional(lambda api: api.getSerial(), device, "device.serial")
+
+
+def get_device_name(device: PyViCareDevice) -> str | None:
+    """Get the name a device was given in the ViCare app, if supported.
+
+    For room devices this is the only thing that tells them apart, since every
+    radiator actuator in an installation reports the same model. At device
+    level only zigbee devices, room sensors and floor heating offer the data
+    point, so callers fall back to the model.
+    """
+    try:
+        name = _read_optional(lambda api: api.getName(), device, "device.name")
+    except AttributeError:
+        # Only some device classes offer the getter at all.
+        _LOGGER.debug("Device class does not offer 'device.name'")
+        return None
+    return name.strip() or None if name is not None else None
 
 
 def is_supported(
@@ -96,6 +126,14 @@ def is_supported(
         return False
     _LOGGER.debug("Found entity %s", name)
     return True
+
+
+def has_error_history(device: ViCareDevice) -> bool:
+    """Return whether the device's errors can be read from the event history."""
+    coordinator = device.coordinator
+    if coordinator is None or not coordinator.error_events_supported:
+        return False
+    return device.api.reportsDeviceMessages()
 
 
 def get_burners(device: PyViCareDevice) -> list[PyViCareHeatingDeviceComponent]:

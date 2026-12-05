@@ -5,10 +5,17 @@
     "climate.thermostats_heating",
     "climate.heat_pumps_air_conditioning"
   ],
-  "codeowners": ["@CFenner", "@lackas"],
+  "codeowners": [
+    "@CFenner",
+    "@lackas"
+  ],
   "config_flow": true,
-  "connectivity": ["cloud"],
-  "dependencies": ["application_credentials"],
+  "connectivity": [
+    "cloud"
+  ],
+  "dependencies": [
+    "application_credentials"
+  ],
   "dhcp": [
     {
       "macaddress": "B87424*"
@@ -17,6 +24,11 @@
   "documentation": "https://www.home-assistant.io/integrations/vicare",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "loggers": ["PyViCare"],
-  "requirements": ["PyViCare==2.67.0"]
+  "loggers": [
+    "PyViCare"
+  ],
+  "requirements": [
+    "pyvicare-bhamiltoncx @ git+https://github.com/bhamiltoncx/PyViCare.git@6143b97aac6474556a737ec34d10ad4a1e6a8e87"
+  ],
+  "version": "2026.12.0.1"
 }

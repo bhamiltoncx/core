@@ -52,6 +52,9 @@
       "domestic_hot_water_circulation_pump": {
         "name": "DHW circulation pump"
       },
+      "domestic_hot_water_hygiene": {
+        "name": "DHW legionella protection"
+      },
       "domestic_hot_water_pump": {
         "name": "DHW pump"
       },
@@ -94,6 +97,28 @@
     "climate": {
       "heating": {
         "name": "Heating"
+      }
+    },
+    "event": {
+      "error": {
+        "name": "Error",
+        "state_attributes": {
+          "error_code": {
+            "name": "Error code"
+          },
+          "error_description": {
+            "name": "Error description"
+          },
+          "error_time": {
+            "name": "Error time"
+          },
+          "event_type": {
+            "state": {
+              "cleared": "Cleared",
+              "raised": "Raised"
+            }
+          }
+        }
       }
     },
     "fan": {
@@ -213,6 +238,9 @@
       },
       "boiler_supply_temperature": {
         "name": "Boiler supply temperature"
+      },
+      "boiler_target_temperature": {
+        "name": "Boiler target temperature"
       },
       "boiler_temperature": {
         "name": "Boiler temperature"
