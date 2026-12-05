@@ -5,14 +5,25 @@
     "computers_network.routers_network",
     "presence_location.network_presence"
   ],
-  "codeowners": ["@Kane610"],
+  "codeowners": [
+    "@Kane610"
+  ],
   "config_flow": true,
-  "connectivity": ["network"],
-  "dependencies": ["unifi_discovery"],
+  "connectivity": [
+    "network"
+  ],
+  "dependencies": [
+    "unifi_discovery"
+  ],
   "documentation": "https://www.home-assistant.io/integrations/unifi",
   "integration_type": "hub",
   "iot_class": "local_push",
-  "loggers": ["aiounifi"],
+  "loggers": [
+    "aiounifi"
+  ],
   "quality_scale": "silver",
-  "requirements": ["aiounifi==102"]
+  "requirements": [
+    "aiounifi==103"
+  ],
+  "version": "2026.12.0.1"
 }
